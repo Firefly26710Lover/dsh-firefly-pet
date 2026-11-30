@@ -48,6 +48,8 @@ const MARGIN_X = Number(CONFIG.marginX) || 24
 const MARGIN_Y = Number(CONFIG.marginY) || 16
 /** 宠物上方的气泡/输入框预留 */
 const PADDING = 190
+/** 宠物下方留给好感度角标的高度 */
+const LABEL_SPACE = 36
 const PACKAGE_ROOT = path.join(__dirname, '..', '..')
 const GIF_DIR = CONFIG.gifDir || path.join(PACKAGE_ROOT, 'assets', 'gifs')
 
@@ -308,7 +310,7 @@ function savePosition() {
 }
 function createWindow() {
   const width = SIZE + PADDING
-  const height = SIZE + PADDING
+  const height = SIZE + PADDING + LABEL_SPACE
   const [x, y] = loadPosition(width, height)
 
   mainWindow = new BrowserWindow({
@@ -406,7 +408,7 @@ function buildMenu() {
       label: '回到右下角',
       click: () => {
         if (!mainWindow) return
-        const [nx, ny] = defaultPosition(SIZE + PADDING, SIZE + PADDING)
+        const [nx, ny] = defaultPosition(SIZE + PADDING, SIZE + PADDING + LABEL_SPACE)
         mainWindow.setPosition(nx, ny)
         savePosition()
       }

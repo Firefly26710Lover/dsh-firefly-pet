@@ -21,6 +21,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
+      /* 底部留出好感度角标的高度，避免压住宠物 */
+      padding-bottom: 36px;
     }
 
     /* 会话标签：说明这条播报来自哪个对话框 */
@@ -166,11 +168,13 @@
       transition-delay: 220ms;
     }
 
-    /* 好感度角标：右下角常驻，透明区域不参与命中测试 */
+    /* 好感度角标：底部居中常驻，透明区域不参与命中测试 */
     #affection {
       position: fixed;
-      right: 10px;
-      bottom: 6px;
+      z-index: 20;
+      left: 50%;
+      bottom: 3px;
+      transform: translateX(-50%);
       font: 600 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
       letter-spacing: 0.3px;
       color: #ffd6e7;
@@ -183,7 +187,7 @@
 
     #affection.bump {
       opacity: 1;
-      transform: scale(1.18);
+      transform: translateX(-50%) scale(1.18);
     }
   </style>
 </head>
