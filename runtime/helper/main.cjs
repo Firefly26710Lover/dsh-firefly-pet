@@ -49,7 +49,7 @@ const MARGIN_Y = Number(CONFIG.marginY) || 16
 /** 宠物上方的气泡/输入框预留 */
 const PADDING = 190
 /** 宠物下方留给好感度角标的高度 */
-const LABEL_SPACE = 36
+const LABEL_SPACE = 40
 const PACKAGE_ROOT = path.join(__dirname, '..', '..')
 const GIF_DIR = CONFIG.gifDir || path.join(PACKAGE_ROOT, 'assets', 'gifs')
 

@@ -17,12 +17,14 @@
     body {
       width: 100vw;
       height: 100vh;
+      /* content-box 下 height:100vh + padding 会把留白挤出可视区，必须 border-box */
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
       /* 底部留出好感度角标的高度，避免压住宠物 */
-      padding-bottom: 36px;
+      padding-bottom: 40px;
     }
 
     /* 会话标签：说明这条播报来自哪个对话框 */
