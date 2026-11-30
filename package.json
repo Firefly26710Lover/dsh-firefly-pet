@@ -1,6 +1,6 @@
 {
     "name":  "dsh-firefly-pet",
-    "version":  "0.1.1",
+    "version":  "0.2.0",
     "description":  "流萤桌宠：透明置顶的桌面伴侣，能聊天、会碎碎念、播报任务进度。 / Firefly desktop pet for DeepSeek Harness: transparent always-on-top companion with chat, idle chatter and task narration.",
     "type":  "module",
     "main":  "lib/index.js",
@@ -15,7 +15,8 @@
                   "assets",
                   "cordis.patch.yml",
                   "README.md",
-                  "LICENSE"
+                  "LICENSE",
+                  "CHANGELOG.md"
               ],
     "keywords":  [
                      "dsh",

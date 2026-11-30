@@ -53,6 +53,8 @@ const GIF_DIR = CONFIG.gifDir || path.join(PACKAGE_ROOT, 'assets', 'gifs')
 
 let mainWindow = null
 let chatSeq = 0
+/** 好感度的最新值：窗口加载完成前宿主就推了，先缓存，等 did-finish-load 再补发。 */
+let lastAffection = null
 
 // ---------- 与宿主的 JSON 行桥 ----------
 
@@ -73,6 +75,9 @@ function handleFromHost(message) {
   }
   if (message?.type === 'update') {
     mainWindow?.webContents.send('firefly:update', message)
+  } else if (message?.type === 'affection') {
+    lastAffection = message.value
+    mainWindow?.webContents.send('firefly:affection', message)
   } else if (message?.type === 'done') {
     mainWindow?.webContents.send('firefly:done', message)
   } else if (message?.type === 'error') {
@@ -344,6 +349,10 @@ function createWindow() {
   mainWindow.webContents.on('console-message', (_event, level, message) => {
     log(`renderer[${level}] ${message}`)
   })
+  mainWindow.webContents.on('did-finish-load', () => {
+    // 宿主在 helper 通道就绪时就推过初值了，那时页面还没加载完，这里补一次
+    if (lastAffection !== null) mainWindow?.webContents.send('firefly:affection', { value: lastAffection })
+  })
   mainWindow.webContents.on('did-fail-load', (_event, code, description) => {
     log(`did-fail-load ${code} ${description}`)
   })
@@ -365,6 +374,7 @@ function buildMenu() {
   return Menu.buildFromTemplate([
     { label: '聊天', click: () => mainWindow?.webContents.send('firefly:open-chat') },
     { label: '说句话', click: () => toHost({ type: 'whisper' }) },
+    { label: '好感度', click: () => toHost({ type: 'affection' }) },
     { label: '看余额', click: () => toHost({ type: 'balance' }) },
     {
       label: '换一只',

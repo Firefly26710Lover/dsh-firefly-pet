@@ -1,6 +1,6 @@
 # dsh-firefly-pet
 
-> 流萤桌宠 —— 住在 DeepSeek Harness 桌面上的透明置顶小窗。
+> 流萤桌宠：住在 DeepSeek Harness 桌面上的透明小窗。她会聊天、会碎碎念、会看着你干活，也会记得你们聊过什么。
 
 **中文** | [English](#english)
 
@@ -17,23 +17,28 @@
   </tr>
 </table>
 
-## 它是什么
+## 为什么是她
 
-一个本地 DSH 插件：在桌面上开一个透明、置顶、无边框的小窗口，里面是流萤。
-聊天走 **DSH 自己的模型服务**（`ctx.llm`），不需要填 API Key；人设读包内的
-`assets/roleplay.md`。
+大部分桌宠是「会动的图片」。这个想做的是**一个知道你在干什么、但不会打断你的伙伴**：
+
+| 原则 | 具体做法 |
+|---|---|
+| **不打断你** | 播报有节流：两条至少隔 6 秒，同一类 20 秒内不重复；正在聊天时一律静默；碎碎念默认 5 分钟才一句 |
+| **记得住** | 对话记忆持久化（最近 8 轮），好感度随聊天变化，重启后都还在 |
+| **只待在你的桌面** | 人设、记忆、好感度都在本地 `~/.dsh`；聊天走宿主自己的模型服务，不填 API Key，也没有任何遥测 |
 
 ## 功能
 
 | 功能 | 说明 |
 |---|---|
-| **待机** | 常驻一张待机 GIF，可随时换 |
-| **单击动作** | 随机播一个动作 GIF，播完回到待机（淡入淡出，不硬切） |
-| **聊天** | 双击宠物（或右键「聊天」）打开输入框，回复以气泡流式显示；记忆持久化在 `~/.dsh/dsh-firefly-pet/memory.json` |
+| **待机** | 常驻一张待机 GIF，右键「换一只」可切换 |
+| **单击动作** | 随机播一个动作 GIF，播完淡出回到待机（不硬切） |
+| **聊天** | 双击宠物（或右键「聊天」）打开输入框，回复以气泡流式显示；记忆存在 `~/.dsh/dsh-firefly-pet/memory.json` |
+| **好感度** | 每 5 轮对话让模型给这段相处打分（-10 ~ +10），换算成 ±1.0 累加；右下角 `LV.` 角标实时更新，右键「好感度」查看 |
 | **碎碎念** | 每 5 分钟自己说一句（46 条台词 + 模型润色），右键「说句话」可立即触发 |
-| **任务播报** | 监听 DSH 会话事件：思考/调工具/任务清单/一轮结束，用一句短话播报；一轮结束会调一次模型润色。播报带会话标签，能看出是哪个对话框在干活 |
-| **余额** | 右键「看余额」，走 DSH 账号服务（`deepseek-account`），不适合的服务商会明确提示 |
-| **拖动/位置记忆** | 拖到哪下次就在哪；透明区域点击穿透，不挡桌面操作 |
+| **任务播报** | 监听 DSH 会话事件：思考 / 调工具 / 任务清单 / 一轮结束，用一句短话播报，并标注是哪个会话在干活 |
+| **余额** | 右键「看余额」，走 DSH 账号服务（`deepseek-account`） |
+| **拖动 / 位置记忆** | 拖到哪下次就在哪；透明区域点击穿透，不挡桌面操作 |
 
 ## 安装
 
@@ -48,6 +53,18 @@ dsh plugin --profile desktop add dsh-firefly-pet
 需要 DSH Desktop 自带的 Electron 运行时（`~/.dsh/electron`）。找不到时桌宠不会出现，
 日志里会有明确提示；可以先装 `dsh-pet` 之类的插件让它落一份，或设置环境变量
 `FIREFLY_ELECTRON_PATH`。
+
+## 好感度怎么算
+
+聊天是会有回应的——不是数值面板上的滑条，而是她真的会因为聊得好而更亲近。
+
+- 每 **5 轮**对话触发一次评估（`affectionEvalEvery` 可调）；
+- 评分由**独立的评审提示词**完成，不带角色人设，避免她自己给自己加分；
+- 评分范围 `-10 ~ +10`，换算成实际变化 `÷ 10`，即每次最多 ±1.0；
+- 分数以浮点存储，显示时四舍五入：`60.6` 显示为 `LV.61`；
+- 数据在 `~/.dsh/dsh-firefly-pet/affection.json`，含当前好感和累计轮次。
+
+想关掉：配置里 `"affectionEnabled": false`。
 
 ## 配置
 
@@ -65,6 +82,10 @@ dsh plugin --profile desktop add dsh-firefly-pet
   "whisperIntervalSec": 300,          // 碎碎念间隔
   "whisperPolish": true,              // 用模型润色台词（false = 0 成本直出）
   "whisperBubbleMs": 9000,            // 碎碎念气泡停留
+  "affectionEnabled": true,           // 好感度开关
+  "affectionInitial": 50,             // 初始好感度
+  "affectionMax": 999,                // 上限
+  "affectionEvalEvery": 5,            // 每几轮对话评估一次
   "chatModel": { "provider": "", "model": "" }  // 留空 = 跟随当前会话模型
 }
 ```
@@ -86,7 +107,8 @@ dsh plugin --profile desktop add dsh-firefly-pet
 - **仅 Windows**：Electron 查找与窗口行为按 Windows 写的，macOS/Linux 未适配；
 - 只支持桌面模式，没有网页 overlay 形态；
 - 余额只支持 `deepseek-account`（无 API Key 的账号服务）；
-- 任务播报只在「最后发过消息的那个会话」上工作，不是多会话聚合。
+- 任务播报只在「最后发过消息的那个会话」上工作，不是多会话聚合；
+- 素材是 4 张 GIF，1-bit 透明，边缘没有抗锯齿。
 
 ## 开发
 
@@ -95,9 +117,9 @@ dsh plugin --profile desktop add link:C:/path/to/dsh-firefly-pet   # 软链安�
 dsh plugin --profile desktop remove dsh-firefly-pet                # 卸载
 ```
 
-宿主半侧 `lib/index.js`（对话/播报/碎碎念/余额），桌面半侧
+宿主半侧 `lib/index.js`（对话 / 播报 / 碎碎念 / 好感度 / 余额），桌面半侧
 `runtime/helper/`（Electron 主进程 + 渲染端）。改宿主代码需要重新挂载插件；
-只改 helper 则重启插件即可。
+只改 helper 也要重启插件才会生效。
 
 ## English
 
@@ -105,6 +127,9 @@ A transparent, always-on-top desktop pet for DeepSeek Harness.
 
 - **Chat** through the host's own model service (`ctx.llm`) — no API key needed;
   the persona lives in `assets/roleplay.md`.
+- **Affinity**: every 5 chat rounds a separate judge prompt scores the exchange
+  (-10..+10), which adds ±1.0 to an affinity value shown as an `LV.` badge in the
+  corner. Persisted to `~/.dsh/dsh-firefly-pet/affection.json`.
 - **Click** the pet to play a random action animation; **double-click** to chat.
 - **Idle chatter** every 5 minutes (46 built-in lines, polished by the model),
   or trigger one from the right-click menu.

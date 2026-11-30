@@ -165,9 +165,30 @@
       /* 待机先退、动作稍后再进，减少两层同时半透明的重叠窗口 */
       transition-delay: 220ms;
     }
+
+    /* 好感度角标：右下角常驻，透明区域不参与命中测试 */
+    #affection {
+      position: fixed;
+      right: 10px;
+      bottom: 6px;
+      font: 600 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: 0.3px;
+      color: #ffd6e7;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+      opacity: 0.82;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+
+    #affection.bump {
+      opacity: 1;
+      transform: scale(1.18);
+    }
   </style>
 </head>
 <body>
+  <div id="affection">LV.50</div>
   <div id="bubble-tag"></div>
   <div id="bubble"></div>
   <form id="composer">

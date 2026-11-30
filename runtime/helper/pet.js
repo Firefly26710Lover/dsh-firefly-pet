@@ -298,3 +298,19 @@ img.addEventListener('contextmenu', (event) => {
 img.addEventListener('error', () => {
   console.error('[firefly] GIF 加载失败：', img.src)
 })
+// ---------------- 好感度角标 ----------------
+const affectionEl = document.getElementById('affection')
+let affectionBumpTimer = null
+
+function renderAffection(value) {
+  if (!affectionEl) return
+  const level = Number(value)
+  if (!Number.isFinite(level)) return
+  affectionEl.textContent = 'LV.' + Math.round(level)
+  console.log('[firefly] 好感度角标 -> LV.' + Math.round(level))
+  affectionEl.classList.add('bump')
+  clearTimeout(affectionBumpTimer)
+  affectionBumpTimer = setTimeout(() => affectionEl.classList.remove('bump'), 700)
+}
+
+ipcRenderer.on('firefly:affection', (_event, message) => renderAffection(message?.value))
