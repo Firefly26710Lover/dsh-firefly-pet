@@ -54,6 +54,9 @@ dsh plugin --profile desktop add dsh-firefly-pet
 日志里会有明确提示；可以先装 `dsh-pet` 之类的插件让它落一份，或设置环境变量
 `FIREFLY_ELECTRON_PATH`。
 
+**兼容性**：支持 DSH `0.2.1-rc.3` ~ `0.3.x`（含预发布）；更旧的 DSH 请用 `0.2.0`。
+在 DSH 0.3.0-rc.2 上已验证可正常加载与运行。
+
 ## 好感度怎么算
 
 聊天是会有回应的——不是数值面板上的滑条，而是她真的会因为聊得好而更亲近。

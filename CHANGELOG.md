@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-15
+
+### 兼容
+
+- **适配 DSH 0.3.0-rc.2**：`engines.dsh` 新增 `">=0.2.1-rc.3 <0.4.0-0"`，`dsh.compatibility.dshReleases` 标记 `"0.3.0-rc.2": "compatible"`（DSH 0.3 会按 `engines.dsh` 校验插件；旧版没有该字段，会落到 peer 范围上）。
+- `@deepseek-ai/dsh-llm` 的 peer 范围改为 `">=0.2.1-rc.3 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"`：为每个预发布版本线写显式分支。旧范围 `^0.2.1-rc.3` 在 DSH 0.3.0-rc.2 上会被判为不兼容（`Plugin dsh-firefly-pet@0.2.0 is incompatible with dsh 0.3.0-rc.2`）。
+- 已在 DSH 0.3.0-rc.2 上验证：bundle 启用、插件行 `active`，桌宠窗口、任务播报、碎碎念润色与好感度角标均正常。
+
 ## 0.2.0 — 2026-11-30
 
 ### 新增
